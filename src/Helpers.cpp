@@ -78,7 +78,7 @@ Uniforms ShaderDefinition::ParseArgs(const std::string& args)
             bool special = c == '[' || c == ']' || c == '.';
 
             if (!(first || ((other || special) && i != 0)))
-                throw efmt("invalid shader uniform name '{}'", name);
+                throw efmt("Invalid shader uniform name '{}'", name);
         }
         ss >> std::ws;
         
