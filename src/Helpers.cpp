@@ -209,7 +209,7 @@ ShaderHolder::ShaderHolder(const std::string& source)
     const auto TEXFRAGSRCCM           = editShader(processShader("CM.frag", includes), source);
     const auto TEXFRAGSRCRGBA         = editShader(processShader("rgba.frag", includes), source);
     const auto TEXFRAGSRCRGBX         = editShader(processShader("rgbx.frag", includes), source);
-    const auto TEXFRAGSRCEXT          = editShader(processShader("ext.frag", includes), source);
+    const auto TEXFRAGSRCEXT          = editShader(processShader("ext.frag", includes), "#define IS_EXT\n" + source);
 
     CM.program = createProgram(TEXVERTSRC, TEXFRAGSRCCM, true, true);
     if (CM.program) {
