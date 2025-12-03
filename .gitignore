@@ -1,5 +1,6 @@
 hyprland/
 out/
+shaders/
 .vscode/
 .envrc
 .direnv
