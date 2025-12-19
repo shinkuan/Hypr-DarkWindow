@@ -1,4 +1,5 @@
 #include <hyprland/src/render/pass/PassElement.hpp>
+#include <hyprland/src/helpers/time/Time.hpp>
 
 #define private public
 #include <hyprland/src/render/pass/SurfacePassElement.hpp>
@@ -77,8 +78,17 @@ const char* LOAD_SHADERS_KEY = "plugin:darkwindow:load_shaders";
 
 APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
 {
-    Debug::log(INFO, "[Hypr-DarkWindow] Loading Plugin");
     PHANDLE = handle;
+
+    // check that header version aligns with running version
+    const std::string CLIENT_HASH = __hyprland_api_get_client_hash();
+    const std::string COMPOSITOR_HASH = __hyprland_api_get_hash();
+    if (COMPOSITOR_HASH != CLIENT_HASH) {
+        notifyError(PHANDLE, "Failed to load, mismatched versions! (see logs)");
+        throw efmt("version mismatch, built against {}, running compositor {}", CLIENT_HASH, COMPOSITOR_HASH);
+    }
+
+    Log::logger->log(Log::INFO, "[Hypr-DarkWindow] Loading Plugin");
 
     {
         auto& config = ConfigManagerFriend::GetConfig();
@@ -96,7 +106,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
         PHANDLE, "configReloaded",
         [&](void* self, SCallbackInfo&, std::any data) {
             if (!g_pHyprOpenGL->m_shadersInitialized) {
-                Debug::log(WARN, "[Hypr-DarkWindow] Initializing shaders since they havent been initialized by Hyprland yet");
+                Log::logger->log(Log::WARN, "[Hypr-DarkWindow] Initializing shaders since they havent been initialized by Hyprland yet");
                 g_pHyprOpenGL->initShaders();
             }
 
@@ -144,7 +154,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
                 }
             }
 
-            Debug::log(INFO, "[Hypr-DarkWindow] Compiled all shaders");
+            Log::logger->log(Log::INFO, "[Hypr-DarkWindow] Compiled all shaders");
             try
             {
                 g_WindowShader.ReshadeWindows();
