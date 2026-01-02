@@ -119,22 +119,18 @@ void WindowShader::ShadeIfMatches(PHLWINDOW window)
     // for some reason, some events (currently `activeWindow`) sometimes pass a null pointer
     if (!window) return;
 
-    std::vector<SP<CWindowRule>> rules = g_pConfigManager->getMatchingRules(window);
-    std::optional<std::string> shader;
-    for (const SP<CWindowRule>& rule : rules)
-    {
-        if (rule->m_rule == "plugin:invertwindow")
-        {
-            shader = "invert";
-            break;
-        }
+    static const auto INVERT_EFFECT = Desktop::Rule::windowEffects()->get("plugin:invertwindow");  
+    static const auto SHADE_EFFECT = Desktop::Rule::windowEffects()->get("plugin:shadewindow"); 
 
-        if (rule->m_rule.starts_with("plugin:shadewindow "))
-        {
-            shader = rule->m_rule.substr(std::string("plugin:shadewindow ").size());
-            break;
-        }
-    }
+    std::optional<std::string> shader;  
+      
+    if (INVERT_EFFECT && window->m_ruleApplicator->m_otherProps.props.contains(*INVERT_EFFECT)) {  
+        shader = "invert";  
+    }  
+    else if (SHADE_EFFECT && window->m_ruleApplicator->m_otherProps.props.contains(*SHADE_EFFECT)) {  
+        auto& prop = window->m_ruleApplicator->m_otherProps.props[*SHADE_EFFECT];  
+        shader = prop->effect;
+    }  
 
     auto windowIt = m_RuleShadedWindows.find(window);
     std::optional<std::string> currentShader;

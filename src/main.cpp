@@ -1,5 +1,6 @@
 #include <hyprland/src/render/pass/PassElement.hpp>
 #include <hyprland/src/helpers/time/Time.hpp>
+#include <hyprland/src/desktop/state/FocusState.hpp>
 
 #define private public
 #include <hyprland/src/render/pass/SurfacePassElement.hpp>
@@ -89,6 +90,11 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
     }
 
     Log::logger->log(Log::INFO, "[Hypr-DarkWindow] Loading Plugin");
+
+    static Desktop::Rule::CWindowRuleEffectContainer::storageType INVERT_EFFECT = 0;  
+    static Desktop::Rule::CWindowRuleEffectContainer::storageType SHADE_EFFECT = 0;  
+    INVERT_EFFECT = Desktop::Rule::windowEffects()->registerEffect("plugin:invertwindow");  
+    SHADE_EFFECT = Desktop::Rule::windowEffects()->registerEffect("plugin:shadewindow");  
 
     {
         auto& config = ConfigManagerFriend::GetConfig();
@@ -214,13 +220,14 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
         };
     };
 
+    const auto PLASTWINDOW = Desktop::focusState()->window();
     HyprlandAPI::addDispatcherV2(PHANDLE, "shadewindow", rescue([&](std::string args) {
         size_t space = args.find(" ");
         if (space == std::string::npos) throw efmt("Expected 2 Arguments: <WINDOW> <SHADER>");
         g_WindowShader.ToggleShade(g_pCompositor->getWindowByRegex(args.substr(0, space)), args.substr(space + 1));
     }));
     HyprlandAPI::addDispatcherV2(PHANDLE, "shadeactivewindow", rescue([&](std::string args) {
-        g_WindowShader.ToggleShade(g_pCompositor->m_lastWindow.lock(), args);
+        g_WindowShader.ToggleShade(PLASTWINDOW, args);
     }));
 
     // Keep these keywords because backwards compatibility
@@ -228,7 +235,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
         g_WindowShader.ToggleShade(g_pCompositor->getWindowByRegex(args), "invert");
     }));
     HyprlandAPI::addDispatcherV2(PHANDLE, "invertactivewindow", rescue([&](std::string args) {
-        g_WindowShader.ToggleShade(g_pCompositor->m_lastWindow.lock(), "invert");
+        g_WindowShader.ToggleShade(PLASTWINDOW, "invert");
     }));
 
     return {
