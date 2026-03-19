@@ -18,6 +18,8 @@
 
 #include <mutex>
 #include <vector>
+#include <algorithm>
+#include <cctype>
 
 #include <dlfcn.h>
 
@@ -76,6 +78,20 @@ void hkSurfacePassDraw(CSurfacePassElement* thisptr, const CRegion& damage) {
 
 const char* SHADER_CATEGORY = "darkwindow:shader";
 const char* LOAD_SHADERS_KEY = "plugin:darkwindow:load_shaders";
+
+static std::string trimCopy(std::string value) {
+    auto notSpace = [](unsigned char ch) { return !std::isspace(ch); };
+    value.erase(value.begin(), std::find_if(value.begin(), value.end(), notSpace));
+    value.erase(std::find_if(value.rbegin(), value.rend(), notSpace).base(), value.end());
+    return value;
+}
+
+static std::string toLowerCopy(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    return value;
+}
 
 APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
 {
@@ -228,6 +244,31 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle)
     }));
     HyprlandAPI::addDispatcherV2(PHANDLE, "shadeactivewindow", rescue([&](std::string args) {
         g_WindowShader.ToggleShade(PLASTWINDOW, args);
+    }));
+
+    HyprlandAPI::addDispatcherV2(PHANDLE, "clearwindowshaders", rescue([&](std::string args) {
+        g_WindowShader.ClearAllShades();
+    }));
+
+    HyprlandAPI::addDispatcherV2(PHANDLE, "darkwindowgamemode", rescue([&](std::string args) {
+        auto mode = toLowerCopy(trimCopy(args));
+
+        if (mode.empty() || mode == "toggle") {
+            g_WindowShader.SetGameMode(!g_WindowShader.IsGameMode());
+        }
+        else if (mode == "on" || mode == "1" || mode == "true") {
+            g_WindowShader.SetGameMode(true);
+        }
+        else if (mode == "off" || mode == "0" || mode == "false") {
+            g_WindowShader.SetGameMode(false);
+        }
+        else if (mode == "status") {
+            notifyError(PHANDLE, std::string("darkwindow game mode: ") + (g_WindowShader.IsGameMode() ? "on" : "off"));
+            return;
+        }
+        else {
+            throw efmt("Expected one of: on, off, toggle, status");
+        }
     }));
 
     // Keep these keywords because backwards compatibility

@@ -71,6 +71,9 @@ std::optional<ShaderConfig*>& WindowShader::OnRenderWindowPre(PHLWINDOW window)
 {
     m_ShadersSwapped.reset();
 
+    if (m_GameModeEnabled)
+        return m_ShadersSwapped;
+
     auto ruleShader = m_RuleShadedWindows.find(window);
     auto dispatchShader = m_DispatchShadedWindows.find(window);
     if (ruleShader != m_RuleShadedWindows.end() && dispatchShader != m_DispatchShadedWindows.end())
@@ -112,6 +115,34 @@ void WindowShader::Unload()
     OnRenderWindowPost();
 
     m_Shaders.clear();
+}
+
+void WindowShader::ClearAllShades()
+{
+    OnRenderWindowPost();
+
+    m_RuleShadedWindows.clear();
+    m_DispatchShadedWindows.clear();
+
+    for (const auto& window : g_pCompositor->m_windows)
+        g_pHyprRenderer->damageWindow(window);
+}
+
+void WindowShader::SetGameMode(bool enabled)
+{
+    if (m_GameModeEnabled == enabled)
+        return;
+
+    m_GameModeEnabled = enabled;
+    OnRenderWindowPost();
+
+    for (const auto& window : g_pCompositor->m_windows)
+        g_pHyprRenderer->damageWindow(window);
+}
+
+bool WindowShader::IsGameMode() const
+{
+    return m_GameModeEnabled;
 }
 
 void WindowShader::ShadeIfMatches(PHLWINDOW window)

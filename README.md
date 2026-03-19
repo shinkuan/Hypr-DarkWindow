@@ -51,6 +51,15 @@ windowrulev2 = plugin:shadewindow tint tintColor=[0 1 0],fullscreen:1
 # Or use a dispatcher
 bind = $mainMod, T, shadeactivewindow, tint tintColor=[0 0.5 1] tintStrength=0.3
 # There is also a `shadewindow WINDOW_REGEX SHADER_NAME` available (see window in https://wiki.hypr.land/Configuring/Dispatchers/#parameter-explanation)
+
+# Clear all currently applied shaders (both windowrule and dispatch-applied)
+hyprctl dispatch clearwindowshaders
+
+# Game mode: temporarily disable all shader application to reduce GPU load
+hyprctl dispatch darkwindowgamemode on
+hyprctl dispatch darkwindowgamemode off
+hyprctl dispatch darkwindowgamemode toggle
+hyprctl dispatch darkwindowgamemode status
 ```
 
 ## Installation

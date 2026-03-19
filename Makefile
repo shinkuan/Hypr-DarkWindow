@@ -12,11 +12,14 @@ DEPS = $(patsubst $(SRC_DIR)/%.cpp, $(OBJ_DIR)/%.d, $(SRCS))
 
 INCLUDES = $(shell pkg-config --cflags pixman-1 libdrm hyprland hyprlang)
 
+HYPRLAND_VERSION = $(shell pkg-config --modversion hyprland 2>/dev/null || echo unknown)
+
 TARGET = $(OUT_DIR)/hypr-darkwindow.so
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
+	@echo "Building against Hyprland version: $(HYPRLAND_VERSION)"
 	$(CXX) -shared $^ -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp $(OBJ_DIR)/%.d | $(OBJ_DIR)
@@ -39,8 +42,11 @@ load: unload $(TARGET)
 unload:
 	hyprctl plugin unload $(shell pwd)/$(TARGET)
 
+info:
+	@echo "Hyprland pkg-config version: $(HYPRLAND_VERSION)"
+
 VSC_CONF = .vscode/c_cpp_properties.json
 vscode:
 	cat <<< $$(jq '.configurations[].includePath = ("$(INCLUDES)"|gsub("(^|(?<= ))-I";"")|split(" "))' $(VSC_CONF)) > $(VSC_CONF)
 
-.PHONY: all vscode clean load unload
+.PHONY: all vscode clean load unload info

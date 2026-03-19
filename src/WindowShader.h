@@ -12,6 +12,10 @@ class WindowShader
 public:
     void Unload();
 
+    void ClearAllShades();
+    void SetGameMode(bool enabled);
+    bool IsGameMode() const;
+
     void ShadeIfMatches(PHLWINDOW window);
     void ToggleShade(PHLWINDOW window, const std::string& shader);
     void ForgetWindow(PHLWINDOW window);
@@ -31,4 +35,5 @@ private:
     std::map<PHLWINDOW, ShaderConfig*> m_DispatchShadedWindows;
 
     std::optional<ShaderConfig*> m_ShadersSwapped;
+    bool m_GameModeEnabled = false;
 };
